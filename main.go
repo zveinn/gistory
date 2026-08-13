@@ -16,18 +16,20 @@ import (
 // Palette stays on the terminal background. No painted chrome, no
 // hairlines — tview attribute flags also must never set underline.
 var (
-	colorAccent     = tcell.NewRGBColor(96, 165, 250)
+	colorAccent     = tcell.NewRGBColor(139, 92, 246)
 	colorText       = tcell.NewRGBColor(226, 232, 240)
 	colorDim        = tcell.NewRGBColor(100, 116, 139)
 	colorMute       = tcell.NewRGBColor(71, 85, 105)
-	colorSelectedBg = tcell.NewRGBColor(36, 48, 68)
+	colorSelectedBg = tcell.NewRGBColor(40, 30, 58)
 )
 
 const (
 	// matchOpen/matchClose wrap search hits. Close must reset attributes
 	// ([-] only restores the foreground and would leave underline/bold on).
-	matchOpen     = "[#93c5fd::b]"
+	accentHex     = "#8b5cf6"
+	matchOpen     = "[#a78bfa::b]"
 	matchClose    = "[-:-:-]"
+	bookmarkMark  = "●"
 	maxListItems  = 100
 	maxCmdDisplay = 200
 )
@@ -581,12 +583,10 @@ func (ha *HistoryApp) itemPrefix(index int, selected bool) string {
 	}
 	starred := ha.bookmarkSet != nil && ha.bookmarkSet[ha.filtered[index]]
 	switch {
-	case starred && selected:
-		return "[#60a5fa]★[-:-:-] "
 	case starred:
-		return "[#fbbf24]★[-:-:-] "
+		return "[" + accentHex + "]" + bookmarkMark + "[-:-:-] "
 	case selected:
-		return "[#60a5fa]›[-:-:-] "
+		return "[" + accentHex + "]›[-:-:-] "
 	default:
 		return "  "
 	}
@@ -613,7 +613,7 @@ func (ha *HistoryApp) updateList() {
 	if len(ha.filtered) == 0 {
 		empty := "  [#475569]no matching commands[-:-:-]"
 		if ha.showingBookmarks && ha.searchQuery == "" {
-			empty = "  [#475569]no bookmarks yet · → to star a command[-:-:-]"
+			empty = "  [#475569]no bookmarks yet · → to bookmark a command[-:-:-]"
 		}
 		ha.list.AddItem(empty, "", 0, nil)
 		ha.updateStatus()
