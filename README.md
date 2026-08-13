@@ -47,6 +47,12 @@ Simply run:
 gistory
 ```
 
+To start directly in the bookmarks list:
+
+```bash
+gistory --bookmarks
+```
+
 ### Keyboard shortcuts
 
 - **Type**: Filter commands with fuzzy search
@@ -100,6 +106,50 @@ source ~/.bashrc
 ```
 
 Now pressing Ctrl+R will launch gistory instead of the default reverse search!
+
+### Accessing bookmarks directly with Ctrl+B
+
+To launch gistory straight into the bookmarks list (using the `--bookmarks` flag), bind it to Ctrl+B. You can keep your Ctrl+R binding for normal history search at the same time.
+
+#### Option 1: Execute immediately (recommended)
+
+```bash
+# Bind Ctrl+B to gistory --bookmarks - auto-execute selected bookmark
+__gistory_bookmarks() {
+    history -w
+    local selected
+    selected=$(gistory --bookmarks)
+    if [ -n "$selected" ]; then
+        history -s "$selected"  # Add to history
+        eval "$selected"         # Execute immediately
+    fi
+}
+
+[[ $- == *i* ]] && bind -x '"\C-b": __gistory_bookmarks'
+```
+
+#### Option 2: Insert into command line (edit before running)
+
+```bash
+# Bind Ctrl+B to gistory --bookmarks - insert into readline buffer
+__gistory_bookmarks() {
+    history -w
+    local selected
+    selected=$(gistory --bookmarks)
+    if [ -n "$selected" ]; then
+        READLINE_LINE="$selected"
+        READLINE_POINT=${#READLINE_LINE}
+    fi
+}
+
+[[ $- == *i* ]] && bind -x '"\C-b": __gistory_bookmarks'
+```
+
+After adding (or updating) your bindings, reload your bashrc:
+
+```bash
+source ~/.bashrc
+```
 
 ## How it works
 
